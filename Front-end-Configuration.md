@@ -34,8 +34,24 @@ Each top level Environment (`prod`, `dev`) will have a `beta` key that will hous
 
 ## Environment Variables
 
-- ### announcement (String)
+- ### announcement (Object | null)
     Controls the 'Announcement' banner displayed on the landing page for the front-end. (https://ffiec.cfpb.gov)
+    ```
+    {
+       "message": "The filing period is open. Submissions of 2019 HMDA data will be considered timely if received on or before Monday, March 2, 2020.",
+       "type": "info",
+       "heading": "Announcement"
+   }
+   ```
+   | type | color |
+   |--|--|
+   |success| green|
+   |info|blue|
+   |warning|yellow|
+   |error|red| 
+   |null|grey|
+  
+   Note: `message` text is also reflected on the Filing app when in maintenance mode.
 
 - ### defaultPeriod (String)
     The filing period which users will be directed to by default when clicking a link that takes them to the Filing app.  
@@ -60,8 +76,12 @@ Each top level Environment (`prod`, `dev`) will have a `beta` key that will hous
         "type": "info"
     }
     ```
-    - type
-        - "info" -> blue
-        - "warning" -> yellow
-        - "error" -> red
+   | type | color |
+   |--|--|
+   |success| green|
+   |info|blue|
+   |warning|yellow|
+   |error|red| 
+   |null|grey|
+  
 
