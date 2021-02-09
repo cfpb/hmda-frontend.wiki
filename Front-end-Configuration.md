@@ -1,41 +1,18 @@
-## Production vs Development Configuration
-The configuration file has two top level keys to enable separate configuration of Production and Development environments.
-```
-{
-    "prod": { ... },
-    "dev": { ... }
-}
-```
+## Environment Configuration
+Each environment has its own configuration file.  These configurations allow us to modify elements of the runtime application without requiring downtime or redeployment.  Some variables, such as `filingPeriods`, are used across multiple apps (Frontend, HDMA Help) as well as in our automated testing setup.  Modify these configurations with caution.
+- [Production](https://github.com/cfpb/hmda-frontend/tree/master/src/common/constants/prod-config.json)
+- [Production Beta](https://github.com/cfpb/hmda-frontend/tree/master/src/common/constants/prod-beta-config.json)
+- [Development](https://github.com/cfpb/hmda-frontend/tree/master/src/common/constants/dev-config.json)
+- [Development Beta](https://github.com/cfpb/hmda-frontend/tree/master/src/common/constants/dev-beta-config.json)
 
-## Default vs Beta Configuration
-Configuration variables for each `default` Environment will live directly nested under the `prod/dev` element.
-
-Each top level Environment (`prod`, `dev`) will have a `beta` key that will house the configuration for it's corresponding `beta` environment.  The keys of the `beta` configuration should mirror those of `default`.
-```
-{
-    "prod": { 
-        "announcement": "This is a prod-default Announcement",
-        ...
-        "beta": {
-            "announcement": "This is a prod-beta Announcement",
-            ...
-        }
-    },
-    "dev": { 
-        "announcement": "This is a dev-default Announcement",
-        ...
-        "beta": {
-            "announcement": "This is a dev-beta Announcement",
-            ...
-        }
-    }
-}
-```
 
 ## Environment Variables
 
+- ### name (String)
+  Environment identifier.
+
 - ### announcement (Object | null)
-    Controls the 'Announcement' banner displayed on the landing page for the front-end. (https://ffiec.cfpb.gov)
+    Controls the 'Announcement' banner displayed on the [HMDA landing page](https://ffiec.cfpb.gov). A value of `null` will suppress the banner. When in `maintenance mode`, this `message` text is also reflected on the Filing app .
     ```
     {
        "message": "The filing period is open. Submissions of 2019 HMDA data will be considered timely if received on or before Monday, March 2, 2020.",
@@ -51,24 +28,43 @@ Each top level Environment (`prod`, `dev`) will have a `beta` key that will hous
    |error|red| 
    |null|grey|
   
-   Note: `message` text is also reflected on the Filing app when in maintenance mode.
 
 - ### defaultPeriod (String)
-    The filing period which users will be directed to by default when clicking a link that takes them to the Filing app.  
+    The filing period that users will be directed to when clicking a link that takes them to the Filing app, or visit the Filling app directly at `/filing`.  
 
 - ### defaultDocsPeriod (String)
     The year that will be highlighted when users click on the DOCUMENTATION link in the page header.
 
-- ### filingPeriods (Array(String))
-    An array of filing periods which are accessible by a user of the Filing app.
+- ### filingPeriods (Array)
+    An array of filing periods which are accessible to users of the Filing app.  
+    - Filing App
+      - Used to drive the Filing Period drop-down 
+      - Controls which Filing Periods are accessible via url i.e. `/filing/2020` needs `2020` in this array to be reachable by users.
+    - HMDA Help
+      - Used to determine which Filing Periods are available for administration (creating Institutions, searching Publications/submissions).
+    - Cypress Testing
+      - Cypress will attempt a Filing for each entry in this array.
+    - FFVT
+      - Annual entries are used to populate the Filing Period drop-down menu
+
+- ### filingQuarters (Object)
+    - Used by the Filing app to determine which Filing Periods are open for users to submit data. 
+    - Used by the Cypress tests to determine what to test for accessible Periods. 
+    - The `filingQuarters.PREVIEW` array can contain Filing Periods which we want to be treated as "open" regardless of date boundaries configured in `filingQuarters` or `filingQuartersLate`.  Filing Periods should also be added to the `filingPeriods` array.
+      - Ex. Opening a Filing Period in Beta (add Period to `filingQuarters.PREVIEW` and in the `filingPeriod` array).
+
+- ### filingQuartersLate (Object)
+    - Used by the Filing app to determine which Filing Periods are open for users to submit data.
+    - Used by the Cypress tests to determine what to test for accessible Periods. 
+
+- ### showMaps (Boolean)
+    Feature flag for the Maps & Graphs application
 
 - ### maintenanceMode (Boolean)
-    A flag indicating if the backend is unavailable.  Value `true` will prevent the user from logging in to the Filing app or attempting new account creations.
-
-    NOTE: Setting to `true` will also display a banner on the Filing homepage, mirroring the announcement on the FFIEC landing page.
+    A flag used to prevent the user from logging in to the Filing app or attempting new account creations when the backend systems are unavailable. While in maintenance mode, a banner is displayed on the [Filing homepage](https://ffiec.cfpb.gov/filing), mirroring the announcement message from the [HMDA landing page](https://ffiec.cfpb.gov).
 
 - ### filingAnnouncement (Object | null)
-    Will display a banner across all Filing app pages to inform users of future events, such as scheduled maintenance.  To disable the banner, set the value of this key to `null`.
+    Will display a banner across all Filing app pages to inform users of future events, such as scheduled maintenance.  To disable the banner, set the value of this key to `null`. When in `maintenance mode`, this should be set to `null` to avoid duplicate banners.
     ```
     "filingAnnouncement": {
         "title": "Scheduled Maintenance",
@@ -84,4 +80,17 @@ Each top level Environment (`prod`, `dev`) will have a `beta` key that will hous
    |error|red| 
    |null|grey|
   
+- ### dataPublicationYears (Object)
+    - Determines which years are displayed for HMDA Publication products.
+    - To configure a specific product, use one of the following keys: `dynamic`, `snapshot`, `aggregate`, `disclosure`, `mlar`
+      - Ex. If Modified LAR was released ahead of other Publications, we would configure as follows:
+      ```
+        "dataPublicationYears": {
+            "mlar": ["2020", "2019", "2018", "2017"]
+            "shared": ["2019", "2018", "2017"]
+          },
+      ```
+    - If a Product does not have a defined configuration, the `shared` array is used.
 
+- ### dataBrowserYears
+    The list of years available in the HMDA Data Browser.
