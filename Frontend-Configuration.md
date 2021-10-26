@@ -11,14 +11,14 @@ Each environment has its own configuration file.  These configurations allow us 
 - ### name (String)
   Environment identifier.
 
-- ### announcement (Object | null)
+- ### announcement (Array[Object] | null)
     Controls the 'Announcement' banner displayed on the [HMDA landing page](https://ffiec.cfpb.gov). A value of `null` will suppress the banner. When in `maintenance mode`, this `message` text is also reflected on the Filing app .
     ```
-    {
+    [{
        "message": "The filing period is open. Submissions of 2019 HMDA data will be considered timely if received on or before Monday, March 2, 2020.",
        "type": "info",
        "heading": "Announcement"
-   }
+   }]
    ```
    | type | color |
    |--|--|
