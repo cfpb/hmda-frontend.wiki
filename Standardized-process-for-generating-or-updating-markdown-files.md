@@ -48,5 +48,7 @@ Sub-headers will now contain three `#`.
 
 <img width="225" alt="image" src="https://user-images.githubusercontent.com/60801873/193120797-9c4c7cb5-1ee5-42fa-a3cd-6a5c4f7a7d47.png">
 
+<br/>
+<br/>
 
-Following this process will help users better navigate documentation across the site and ensure that anyone contributing is following a guided process for writing markdown files.
+Following this process will help users better navigate documentation across the site and ensure that anyone contributing is following a guided process for writing or updating markdown files.
