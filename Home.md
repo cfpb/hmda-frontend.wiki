@@ -1,3 +1,3 @@
 
 Table of Contents
-1. [Frontend Configuration](https://github.com/cfpb/hmda-frontend/wiki/Front-end-Configuration)
+1. [Standardized process for generating or updating markdown files](https://github.com/cfpb/hmda-frontend/wiki/Standardized-process-for-generating-or-updating-markdown-files)
